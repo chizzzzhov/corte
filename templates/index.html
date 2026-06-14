@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>corte. — booking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #F2F6F9;
+  --surface:  #FFFFFF;
+  --text:     #4A3E3D;
+  --muted:    #9B8E8D;
+  --border:   #E2D9D8;
+  --rose:     #C4857A;
+  --rose-lt:  #F0E0DC;
+  --rose-dk:  #A86B60;
+  --green:    #6B9E7A;
+  --radius:   20px;
+  --radius-sm:12px;
+  --shadow:   0 4px 24px rgba(74,62,61,.07);
+  --shadow-lg:0 12px 40px rgba(74,62,61,.13);
+  --font:     'Inter', system-ui, sans-serif;
+}
+
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
+
+nav {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 40px;
+  background: rgba(242,246,249,.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.logo { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; color: var(--rose); cursor: pointer; user-select: none; }
+.nav-links { display: flex; gap: 6px; }
+.nav-links a { padding: 7px 18px; border-radius: 100px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; transition: all .2s; cursor: pointer; }
+.nav-links a:hover, .nav-links a.active { background: var(--rose-lt); color: var(--rose); }
+
+.page { display: none; animation: fadeIn .3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.hero { min-height: calc(100vh - 65px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px 20px; }
+.hero-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--rose); margin-bottom: 24px; }
+.hero-title { font-size: clamp(52px, 10vw, 96px); font-weight: 700; letter-spacing: -2px; color: var(--text); line-height: 0.95; margin-bottom: 20px; }
+.hero-sub { font-size: clamp(14px, 2vw, 17px); color: var(--muted); max-width: 480px; font-weight: 400; line-height: 1.6; margin-bottom: 40px; }
+.hero-btn { display: inline-flex; align-items: center; gap: 10px; padding: 16px 36px; border-radius: 100px; background: var(--rose); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; border: none; transition: all .2s; box-shadow: 0 6px 20px rgba(196,133,122,.35); }
+.hero-btn:hover { background: var(--rose-dk); transform: translateY(-2px); }
+.hero-stats { display: flex; gap: 48px; margin-top: 64px; }
+.stat { text-align: center; }
+.stat-num { font-size: 28px; font-weight: 700; color: var(--rose); }
+.stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; letter-spacing: 0.5px; }
+
+.section { max-width: 780px; margin: 0 auto; padding: 48px 20px 80px; }
+.section-title { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); margin-bottom: 6px; }
+.section-sub { font-size: 14px; color: var(--muted); margin-bottom: 32px; }
+
+.card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 28px; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.form-row.trio { grid-template-columns: 1fr 1fr 1fr; }
+.form-row.full { grid-template-columns: 1fr; }
+.form-row.price-row { grid-template-columns: 140px 1fr; }
+
+label { display: block; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
+
+input[type="text"] {
+  width: 100%; padding: 12px 16px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--text);
+  font-family: var(--font); font-size: 14px; font-weight: 500;
+  outline: none; transition: border-color .2s, box-shadow .2s;
+}
+input:focus { border-color: var(--rose); box-shadow: 0 0 0 3px var(--rose-lt); }
+input::placeholder { color: var(--muted); font-weight: 400; }
+
+/* date mask highlight */
+input.date-input { font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
+input.date-input.invalid { border-color: #e8a0a0; }
+
+/* currency select styled like input */
+select.currency-select {
+  width: 100%; padding: 12px 16px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--text);
+  font-family: var(--font); font-size: 14px; font-weight: 600;
+  outline: none; transition: border-color .2s, box-shadow .2s;
+  cursor: pointer; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239B8E8D' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+select.currency-select:focus { border-color: var(--rose); box-shadow: 0 0 0 3px var(--rose-lt); }
+
+.pax-block { margin-bottom: 28px; }
+.block-label { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--rose); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.block-label::after { content: ''; flex: 1; height: 1px; background: var(--rose-lt); }
+
+.segment { border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 20px; margin-bottom: 12px; position: relative; background: var(--bg); transition: border-color .2s; }
+.segment:hover { border-color: var(--rose-lt); }
+.segment-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.segment-num { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--rose); }
+.remove-seg { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 18px; padding: 2px 6px; border-radius: 6px; transition: all .2s; line-height: 1; }
+.remove-seg:hover { background: #fee; color: #c44; }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border-radius: 100px; font-family: var(--font); font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: all .2s; }
+.btn-primary { background: var(--rose); color: #fff; box-shadow: 0 4px 14px rgba(196,133,122,.3); }
+.btn-primary:hover { background: var(--rose-dk); transform: translateY(-1px); }
+.btn-primary:active { transform: none; }
+.btn-ghost { background: var(--bg); color: var(--muted); border: 1.5px solid var(--border); }
+.btn-ghost:hover { border-color: var(--rose); color: var(--rose); }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none !important; }
+
+.toggle-row { display: flex; align-items: center; gap: 12px; margin: 20px 0; cursor: pointer; user-select: none; }
+.toggle { width: 44px; height: 24px; border-radius: 100px; background: var(--border); position: relative; transition: background .2s; flex-shrink: 0; }
+.toggle::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff; top: 3px; left: 3px; transition: transform .2s; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.toggle.on { background: var(--rose); }
+.toggle.on::after { transform: translateX(20px); }
+.toggle-label { font-size: 14px; font-weight: 500; color: var(--text); }
+
+#return-section { display: none; border-top: 1.5px dashed var(--border); margin-top: 24px; padding-top: 24px; }
+#return-section.visible { display: block; }
+
+.action-row { display: flex; gap: 12px; align-items: center; margin-top: 24px; flex-wrap: wrap; }
+
+.toast { position: fixed; bottom: 28px; right: 28px; padding: 14px 22px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; color: #fff; box-shadow: var(--shadow-lg); z-index: 999; transform: translateY(100px); opacity: 0; transition: all .35s cubic-bezier(.34,1.56,.64,1); }
+.toast.show { transform: none; opacity: 1; }
+.toast.success { background: var(--green); }
+.toast.error   { background: #c44; }
+
+.loader { display: inline-block; width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.verify-input-row { display: flex; gap: 12px; margin-bottom: 28px; }
+.verify-input-row input { flex: 1; font-size: 18px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; text-align: center; }
+
+.result-card { display: none; }
+.result-card.visible { display: block; }
+
+.status-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 100px; background: #e8f5ed; color: var(--green); font-size: 13px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 20px; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(107,158,122,.25); }
+
+.result-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.result-code { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.result-name { font-size: 22px; font-weight: 700; color: var(--text); }
+
+.flight-list { display: flex; flex-direction: column; gap: 12px; }
+.flight-item { border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 16px 20px; background: var(--bg); display: grid; grid-template-columns: 1fr auto 1fr auto; align-items: center; gap: 16px; }
+.fi-iata { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+.fi-city { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.fi-time { font-size: 13px; font-weight: 600; margin-top: 4px; color: var(--rose); }
+.fi-arrow { font-size: 20px; color: var(--border); }
+.fi-meta { text-align: right; }
+.fi-flight { font-size: 13px; font-weight: 700; color: var(--text); }
+.fi-aircraft { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.section-divider { display: flex; align-items: center; gap: 12px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin: 16px 0 12px; }
+.section-divider::before, .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.not-found { text-align: center; padding: 48px 20px; color: var(--muted); }
+.not-found-icon { font-size: 48px; margin-bottom: 12px; }
+
+@media (max-width: 600px) {
+  nav { padding: 14px 20px; }
+  .nav-links a { padding: 6px 12px; font-size: 13px; }
+  .form-row, .form-row.trio, .form-row.price-row { grid-template-columns: 1fr; }
+  .flight-item { grid-template-columns: 1fr auto 1fr; }
+  .fi-meta { display: none; }
+  .hero-stats { gap: 28px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo" onclick="showPage('home')">corte.</div>
+  <div class="nav-links">
+    <a onclick="showPage('home')"   id="nav-home"   class="active">home</a>
+    <a onclick="showPage('book')"   id="nav-book">book</a>
+    <a onclick="showPage('verify')" id="nav-verify">verify</a>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-eyebrow">travel. confirmed.</div>
+    <h1 class="hero-title">BOOKING</h1>
+    <p class="hero-sub">Бронируй билеты для визы и путешествуй без забот — маршрут готов за секунды.</p>
+    <button class="hero-btn" onclick="showPage('book')">
+      Забронировать рейс
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">6 sec</div><div class="stat-label">до PDF</div></div>
+      <div class="stat"><div class="stat-num">∞</div><div class="stat-label">пересадок</div></div>
+      <div class="stat"><div class="stat-num">30d</div><div class="stat-label">хранение</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOK -->
+<div class="page" id="page-book">
+<div class="section">
+  <h2 class="section-title">Новое бронирование</h2>
+  <p class="section-sub">Заполни данные пассажира и маршрут — получи PDF-подтверждение.</p>
+
+  <div class="card">
+
+    <!-- Passenger -->
+    <div class="pax-block">
+      <div class="block-label">Пассажир</div>
+      <div class="form-row">
+        <div>
+          <label>Имя</label>
+          <input type="text" id="first-name" placeholder="Ivan" />
+        </div>
+        <div>
+          <label>Фамилия</label>
+          <input type="text" id="last-name" placeholder="Petrov" />
+        </div>
+      </div>
+      <div class="form-row full">
+        <div>
+          <label>Номер паспорта</label>
+          <input type="text" id="passport" placeholder="750000000" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Price -->
+    <div class="pax-block">
+      <div class="block-label">Стоимость</div>
+      <div class="form-row price-row">
+        <div>
+          <label>Валюта</label>
+          <select class="currency-select" id="currency">
+            <option value="EUR">EUR €</option>
+            <option value="USD">USD $</option>
+            <option value="RUB">RUB ₽</option>
+            <option value="GBP">GBP £</option>
+            <option value="TRY">TRY ₺</option>
+            <option value="AED">AED د.إ</option>
+          </select>
+        </div>
+        <div>
+          <label>Сумма (включая налоги)</label>
+          <input type="text" id="price" placeholder="25 000.00" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Outbound -->
+    <div class="block-label">Маршрут</div>
+    <div id="segments-list"></div>
+
+    <button class="btn btn-ghost" onclick="addSegment('out')" style="margin-bottom:16px">
+      <span>+</span> Добавить пересадку
+    </button>
+
+    <!-- Return toggle -->
+    <div class="toggle-row" onclick="toggleReturn()">
+      <div class="toggle" id="return-toggle"></div>
+      <span class="toggle-label">Добавить обратный рейс</span>
+    </div>
+
+    <!-- Return section -->
+    <div id="return-section">
+      <div class="block-label" style="margin-top:8px">Обратный маршрут</div>
+      <div id="return-segments-list"></div>
+      <button class="btn btn-ghost" onclick="addSegment('ret')" style="margin-bottom:16px">
+        <span>+</span> Добавить пересадку (обратно)
+      </button>
+    </div>
+
+    <!-- Submit -->
+    <div class="action-row">
+      <button class="btn btn-primary" id="submit-btn" onclick="submitBooking()">
+        Получить PDF
+      </button>
+      <span id="submit-status" style="font-size:13px;color:var(--muted)"></span>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- VERIFY -->
+<div class="page" id="page-verify">
+<div class="section">
+  <h2 class="section-title">Проверить бронь</h2>
+  <p class="section-sub">Введи код бронирования — мы найдём все детали маршрута.</p>
+
+  <div class="verify-input-row">
+    <input type="text" id="verify-code" maxlength="6" placeholder="XXXXXX"
+           oninput="this.value=this.value.toUpperCase()"
+           onkeydown="if(event.key==='Enter')verifyBooking()" />
+    <button class="btn btn-primary" onclick="verifyBooking()" id="verify-btn">Найти</button>
+  </div>
+
+  <div id="verify-error" class="not-found" style="display:none">
+    <div class="not-found-icon">✈️</div>
+    <div style="font-size:16px;font-weight:600;color:var(--text);margin-bottom:6px">Бронь не найдена</div>
+    <div>Проверь код или срок хранения (30 дней).</div>
+  </div>
+
+  <div class="result-card card" id="result-card">
+    <div class="status-badge"><div class="status-dot"></div>ПОДТВЕРЖДЕНО</div>
+    <div class="result-header">
+      <div>
+        <div class="result-code">Код бронирования</div>
+        <div class="result-name" id="r-code"></div>
+      </div>
+      <div style="text-align:right">
+        <div class="result-code">Пассажир</div>
+        <div class="result-name" id="r-name"></div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px" id="r-passport"></div>
+      </div>
+    </div>
+    <div id="r-outbound-label" class="section-divider">Туда</div>
+    <div class="flight-list" id="r-outbound"></div>
+    <div id="r-return-label" class="section-divider" style="display:none">Обратно</div>
+    <div class="flight-list" id="r-return"></div>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── STATE ── */
+let outSegments  = [];
+let retSegments  = [];
+let returnEnabled = false;
+
+/* ── NAV ── */
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  history.replaceState(null, '', name === 'home' ? '/' : '/' + name);
+}
+
+/* ── DATE MASK ──
+   Converts input to dd.mm.yyyy automatically as user types digits.
+   Dots are inserted automatically; only digits are accepted.
+*/
+function applyDateMask(input) {
+  let v = input.value.replace(/\D/g, '').slice(0, 8);
+  let out = '';
+  if (v.length > 0) out += v.slice(0, 2);
+  if (v.length > 2) out += '.' + v.slice(2, 4);
+  if (v.length > 4) out += '.' + v.slice(4, 8);
+  input.value = out;
+  // visual validation: mark invalid only when 8 digits entered
+  if (v.length === 8) {
+    const dd = parseInt(v.slice(0,2)), mm = parseInt(v.slice(2,4)), yyyy = parseInt(v.slice(4,8));
+    const valid = dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12 && yyyy >= 2020;
+    input.classList.toggle('invalid', !valid);
+  } else {
+    input.classList.remove('invalid');
+  }
+}
+
+/* ── SEGMENTS ── */
+const DEFAULTS = [
+  { dep_code:'VKO', dep_city:'Moscow',   arr_code:'IST', arr_city:'Istanbul',
+    flight_no:'TK408',  aircraft:'Airbus A330-300', dep_date:'', dep_time:'07:40', arr_date:'', arr_time:'11:35' },
+  { dep_code:'IST', dep_city:'Istanbul', arr_code:'BCN', arr_city:'Barcelona',
+    flight_no:'TK1855', aircraft:'Airbus A330-300', dep_date:'', dep_time:'15:00', arr_date:'', arr_time:'17:40' },
+];
+
+function makeId() { return 'seg_' + Math.random().toString(36).slice(2,7); }
+
+function addSegment(type, data = {}) {
+  const list = type === 'out' ? outSegments : retSegments;
+  list.push({ id: makeId(), ...data });
+  renderSegments(type);
+}
+
+function removeSegment(type, id) {
+  if (type === 'out' && outSegments.length <= 1) { toast('Должен быть хотя бы один сегмент', 'error'); return; }
+  if (type === 'out') outSegments = outSegments.filter(s => s.id !== id);
+  else                retSegments = retSegments.filter(s => s.id !== id);
+  renderSegments(type);
+}
+
+function renderSegments(type) {
+  const list  = type === 'out' ? outSegments : retSegments;
+  const domId = type === 'out' ? 'segments-list' : 'return-segments-list';
+  document.getElementById(domId).innerHTML = '';
+
+  list.forEach((seg, i) => {
+    const label = list.length === 1 ? 'Прямой рейс' : `Сегмент ${i+1}`;
+    document.getElementById(domId).insertAdjacentHTML('beforeend', `
+      <div class="segment" id="dom_${seg.id}">
+        <div class="segment-header">
+          <span class="segment-num">${label}</span>
+          <button class="remove-seg" onclick="removeSegment('${type}','${seg.id}')">✕</button>
+        </div>
+        <div class="form-row trio">
+          <div><label>Код вылета (IATA)</label>
+            <input type="text" maxlength="3" placeholder="VKO" data-sid="${seg.id}" data-field="dep_code"
+                   value="${seg.dep_code||''}" oninput="updateSeg('${type}','${seg.id}',this)" style="text-transform:uppercase" /></div>
+          <div><label>Город вылета</label>
+            <input type="text" placeholder="Moscow" data-sid="${seg.id}" data-field="dep_city"
+                   value="${seg.dep_city||''}" oninput="updateSeg('${type}','${seg.id}',this)" /></div>
+          <div></div>
+        </div>
+        <div class="form-row trio">
+          <div><label>Код прилёта (IATA)</label>
+            <input type="text" maxlength="3" placeholder="IST" data-sid="${seg.id}" data-field="arr_code"
+                   value="${seg.arr_code||''}" oninput="updateSeg('${type}','${seg.id}',this)" style="text-transform:uppercase" /></div>
+          <div><label>Город прилёта</label>
+            <input type="text" placeholder="Istanbul" data-sid="${seg.id}" data-field="arr_city"
+                   value="${seg.arr_city||''}" oninput="updateSeg('${type}','${seg.id}',this)" /></div>
+          <div></div>
+        </div>
+        <div class="form-row trio">
+          <div><label>Номер рейса</label>
+            <input type="text" placeholder="TK408" data-sid="${seg.id}" data-field="flight_no"
+                   value="${seg.flight_no||''}" oninput="updateSeg('${type}','${seg.id}',this)" style="text-transform:uppercase" /></div>
+          <div><label>Самолёт</label>
+            <input type="text" placeholder="Airbus A330-300" data-sid="${seg.id}" data-field="aircraft"
+                   value="${seg.aircraft||''}" oninput="updateSeg('${type}','${seg.id}',this)" /></div>
+          <div></div>
+        </div>
+        <div class="form-row">
+          <div><label>Дата вылета</label>
+            <input type="text" class="date-input" placeholder="дд.мм.гггг" maxlength="10"
+                   data-sid="${seg.id}" data-field="dep_date"
+                   value="${seg.dep_date||''}"
+                   oninput="applyDateMask(this); updateSeg('${type}','${seg.id}',this)" /></div>
+          <div><label>Время вылета</label>
+            <input type="text" placeholder="07:40" maxlength="5" data-sid="${seg.id}" data-field="dep_time"
+                   value="${seg.dep_time||''}" oninput="updateSeg('${type}','${seg.id}',this)" /></div>
+        </div>
+        <div class="form-row">
+          <div><label>Дата прилёта</label>
+            <input type="text" class="date-input" placeholder="дд.мм.гггг" maxlength="10"
+                   data-sid="${seg.id}" data-field="arr_date"
+                   value="${seg.arr_date||''}"
+                   oninput="applyDateMask(this); updateSeg('${type}','${seg.id}',this)" /></div>
+          <div><label>Время прилёта</label>
+            <input type="text" placeholder="11:35" maxlength="5" data-sid="${seg.id}" data-field="arr_time"
+                   value="${seg.arr_time||''}" oninput="updateSeg('${type}','${seg.id}',this)" /></div>
+        </div>
+      </div>
+    `);
+  });
+}
+
+function updateSeg(type, id, input) {
+  const list = type === 'out' ? outSegments : retSegments;
+  const seg  = list.find(s => s.id === id);
+  if (seg) seg[input.dataset.field] = input.value;
+}
+
+function getSegData(type) {
+  const list = type === 'out' ? outSegments : retSegments;
+  return list.map(seg => {
+    const el  = document.getElementById('dom_' + seg.id);
+    const get = f => el?.querySelector(`[data-field="${f}"]`)?.value.trim() || seg[f] || '';
+    return {
+      dep_code: get('dep_code').toUpperCase(), dep_city: get('dep_city'),
+      arr_code: get('arr_code').toUpperCase(), arr_city: get('arr_city'),
+      flight_no: get('flight_no').toUpperCase(), aircraft: get('aircraft'),
+      dep_date: get('dep_date'), dep_time: get('dep_time'),
+      arr_date: get('arr_date'), arr_time: get('arr_time'),
+    };
+  });
+}
+
+/* ── RETURN TOGGLE ── */
+function toggleReturn() {
+  returnEnabled = !returnEnabled;
+  document.getElementById('return-toggle').classList.toggle('on', returnEnabled);
+  document.getElementById('return-section').classList.toggle('visible', returnEnabled);
+  if (returnEnabled && retSegments.length === 0) addSegment('ret');
+}
+
+/* ── SUBMIT ── */
+async function submitBooking() {
+  const firstName = document.getElementById('first-name').value.trim();
+  const lastName  = document.getElementById('last-name').value.trim();
+  const passport  = document.getElementById('passport').value.trim();
+  const currency  = document.getElementById('currency').value;
+  const price     = document.getElementById('price').value.trim();
+
+  if (!firstName || !lastName || !passport) { toast('Заполни данные пассажира', 'error'); return; }
+
+  const flights       = getSegData('out');
+  const returnFlights = returnEnabled ? getSegData('ret') : [];
+
+  if (!flights.every(f => f.dep_code && f.arr_code && f.flight_no)) {
+    toast('Заполни все обязательные поля рейса', 'error'); return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="loader"></div> Создаём PDF...';
+
+  try {
+    const res = await fetch('/api/create_booking', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ first_name: firstName, last_name: lastName,
+                              passport, flights, return_flights: returnFlights,
+                              price: price || '0.00', currency }),
+    });
+
+    if (!res.ok) { const e = await res.json(); throw new Error(e.detail || 'Ошибка сервера'); }
+
+    const code = res.headers.get('X-Reservation-Code');
+    const blob = await res.blob();
+    const url  = URL.createObjectURL(blob);
+    const a    = Object.assign(document.createElement('a'), { href: url, download: `corte_${code}.pdf` });
+    a.click();
+    URL.revokeObjectURL(url);
+
+    toast(`Бронь создана: ${code} — PDF скачан`, 'success');
+    document.getElementById('submit-status').textContent = `Код брони: ${code}`;
+
+  } catch (e) {
+    toast(e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Получить PDF';
+  }
+}
+
+/* ── VERIFY ── */
+async function verifyBooking() {
+  const code = document.getElementById('verify-code').value.trim().toUpperCase();
+  if (code.length !== 6) { toast('Введи 6-значный код', 'error'); return; }
+
+  const btn = document.getElementById('verify-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="loader"></div>';
+  document.getElementById('result-card').classList.remove('visible');
+  document.getElementById('verify-error').style.display = 'none';
+
+  try {
+    const res  = await fetch(`/api/verify/${code}`);
+    if (!res.ok) throw new Error();
+    renderResult(await res.json());
+  } catch {
+    document.getElementById('verify-error').style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Найти';
+  }
+}
+
+function renderResult(d) {
+  document.getElementById('r-code').textContent     = d.reservation_code;
+  document.getElementById('r-name').textContent     = `${d.last_name} / ${d.first_name}`;
+  document.getElementById('r-passport').textContent = `Паспорт: ${d.passport}`;
+  renderFlightList('r-outbound', d.outbound || []);
+  const retLabel = document.getElementById('r-return-label');
+  if (d.return_flights?.length) {
+    retLabel.style.display = '';
+    renderFlightList('r-return', d.return_flights);
+  } else {
+    retLabel.style.display = 'none';
+    document.getElementById('r-return').innerHTML = '';
+  }
+  document.getElementById('result-card').classList.add('visible');
+}
+
+function renderFlightList(domId, segs) {
+  document.getElementById(domId).innerHTML = segs.map(s => `
+    <div class="flight-item">
+      <div class="fi-station">
+        <div class="fi-iata">${s.dep_code}</div>
+        <div class="fi-city">${s.dep_city}</div>
+        <div class="fi-time">${s.dep_time}</div>
+      </div>
+      <div class="fi-arrow">→</div>
+      <div class="fi-station">
+        <div class="fi-iata">${s.arr_code}</div>
+        <div class="fi-city">${s.arr_city}</div>
+        <div class="fi-time">${s.arr_time}</div>
+      </div>
+      <div class="fi-meta">
+        <div class="fi-flight">${s.flight_no}</div>
+        <div class="fi-aircraft">${s.aircraft}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ── TOAST ── */
+let toastTimer;
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+/* ── INIT ── */
+(function init() {
+  DEFAULTS.forEach(d => addSegment('out', d));
+  const path = location.pathname.replace(/^\//, '');
+  if (path === 'verify' || path.startsWith('verify/')) {
+    showPage('verify');
+    const code = path.split('/')[1];
+    if (code) document.getElementById('verify-code').value = code.toUpperCase();
+  } else if (path === 'book') {
+    showPage('book');
+  }
+})();
+</script>
+</body>
+</html>
